@@ -154,15 +154,6 @@
             );
             console.log("Application deployed via autorun.zip extraction");
 
-            // Send message to BrightScript
-            if (window.BrightSign) {
-                window.BrightSign.postMessage({
-                    reason: "app-initialized",
-                    message: "HTML application loaded successfully",
-                    timestamp: new Date().toISOString(),
-                });
-            }
-
             // Update timestamp periodically
             let startTime = Date.now();
             setInterval(() => {

@@ -5,7 +5,14 @@ All notable changes to the autorun-zip-package example will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2024-12-09
+## [1.0.1] - 2026-12-10
+
+### Fixed
+
+-   `autozip.brs` now matches the official script: unpacks with `roBrightPackage` (replacing the nonexistent `roUnzip` and `roFileSystem` objects), finds mounted storage with `roStorageHotplug`, and deletes `autorun.zip` and `autozip.brs` instead of renaming the zip
+-   README and STRUCTURE.md: corrected documentation links, example paths, and unverified claims
+
+## [1.0.0] - 2026-01-12
 
 ### Added
 
@@ -44,4 +51,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   Compatible with BrightSign Partner Gallery requirements
 -   Follows dev-cookbook standards and best practices
 
+[1.0.1]: https://github.com/brightsign/dev-cookbook/releases/tag/autorun-zip-package-v1.0.1
 [1.0.0]: https://github.com/brightsign/dev-cookbook/releases/tag/autorun-zip-package-v1.0.0
