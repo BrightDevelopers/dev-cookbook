@@ -34,20 +34,12 @@ function InitializeDirectories() as void
     
     ' Create brightsign-dumps directory for crash information
     ' This is optional but highly recommended for troubleshooting
+    ' CreateDirectory returns false if the directory already exists or cannot be created
     dir = CreateDirectory("SD:/brightsign-dumps")
     if not dir then
-        print "WARNING: Could not create brightsign-dumps directory"
+        print "brightsign-dumps directory already exists or could not be created"
     else
         print "Created brightsign-dumps directory"
-    end if
-    
-    ' Verify other directories exist
-    if not DoesPathExist("SD:/config") then
-        print "WARNING: config directory not found"
-    end if
-    
-    if not DoesPathExist("SD:/logs") then
-        print "WARNING: logs directory not found"
     end if
 end function
 
@@ -114,15 +106,22 @@ function HandleHtmlEvent(msg as object) as void
 end function
 
 ' Check if a file exists
+' MatchFiles() requires a directory as its first argument and a
+' separator-free pattern as its second, so the path must be split
+' into its directory and filename parts before matching.
 function DoesFileExist(filePath$ as string) as boolean
-    fileInfo = MatchFiles(filePath$, filePath$)
+    dirPath$ = "SD:/"
+    fileName$ = filePath$
+    lastSlashPos% = 0
+    for i% = 1 to Len(filePath$)
+        if Mid(filePath$, i%, 1) = "/" then
+            lastSlashPos% = i%
+        end if
+    next
+    if lastSlashPos% > 0 then
+        dirPath$ = Left(filePath$, lastSlashPos%)
+        fileName$ = Mid(filePath$, lastSlashPos% + 1)
+    end if
+    fileInfo = MatchFiles(dirPath$, fileName$)
     return fileInfo.Count() > 0
-end function
-
-' Check if a path (directory) exists
-function DoesPathExist(path$ as string) as boolean
-    ' Add wildcard to check for any file in directory
-    testPath$ = path$ + "/*"
-    fileInfo = MatchFiles(path$, testPath$)
-    return fileInfo.Count() >= 0  ' Directory exists even if empty
 end function

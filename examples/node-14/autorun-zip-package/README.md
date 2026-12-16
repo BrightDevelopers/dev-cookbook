@@ -21,7 +21,7 @@ When a BrightSign player boots with an `autorun.zip` file on its storage:
 1. The player detects the `autorun.zip` file
 2. The `autozip.brs` script (inside the zip) executes
 3. All contents are extracted to the root of the storage device
-4. The zip file is renamed to `autorun.zip.done`
+4. `autozip.brs` deletes `autorun.zip` and itself from the storage device
 5. The player reboots and runs the extracted `autorun.brs` application
 
 ## Package Structure
@@ -57,7 +57,7 @@ autorun.zip
 ### 1. Build the autorun.zip Package
 
 ```bash
-cd examples/autorun-zip-package
+cd examples/node-14/autorun-zip-package
 
 # Install dependencies (first time only)
 npm install
@@ -81,7 +81,7 @@ The build script is cross-platform and works on Windows, macOS, and Linux.
 3. Power on the player
 4. The player will:
     - Extract all files
-    - Rename `autorun.zip` to `autorun.zip.done`
+    - Delete `autorun.zip` and `autozip.brs`
     - Reboot and run the application
 
 ### 3. Verify Installation
@@ -91,7 +91,7 @@ After the player reboots, you should see:
 -   A gradient purple background with success message
 -   Status indicator showing "Application Running"
 -   All directories (config, logs, brightsign-dumps) created
--   `autorun.zip.done` on the storage (original zip renamed)
+-   `autorun.zip` and `autozip.brs` removed from the storage (the script deletes both after unpacking)
 
 ## Customizing the Package
 
@@ -187,9 +187,6 @@ To add your autorun.zip package to the BrightSign Partner Gallery:
 -   **Brand Visibility**: Your CMS appears in the BrightSign partner selector
 -   **Faster Onboarding**: Minimal steps from unboxing to pairing screen
 -   **Qualified Partner Status**: Join the BrightSign partner ecosystem
--   **Free BSN.control Access**: Your customers and your team gain free access to BSN.control for remote connectivity
-
-## Hosting autorun.zip
 
 ## Hosting autorun.zip
 
@@ -249,13 +246,13 @@ The Node.js build script (`build-autorun-zip.js`) automatically preserves empty 
 
 ### Player Keeps Re-extracting
 
-**Issue:** `autorun.zip` is not being renamed to `autorun.zip.done`
+**Issue:** `autorun.zip` is still on the storage device after extraction
 
 **Solutions:**
 
 -   Check storage is not write-protected
 -   Verify sufficient storage space
--   Check `autozip.brs` rename logic is executing
+-   Connect via SSH and check the console output to confirm `autozip.brs` reached the `DeleteFile` step
 
 ## Advanced Topics
 
@@ -272,30 +269,19 @@ networkingSection.Write("ub", "https://yourserver.com")
 networkingSection.Write("ru", "/provision")
 networkingSection.Flush()
 
-' Other useful settings
-systemSection = CreateObject("roRegistrySection", "system")
-systemSection.Write("deviceName", "MyPlayer-001")
-systemSection.Flush()
 ```
 
 ### Self-Updating Applications
 
 You can combine this with the `bs-self-updater` example to create self-updating applications:
 
-```javascript
-// Check for updates periodically
-const updateUrl = "https://yourserver.com/autorun.zip";
-const updater = new BrightSignUpdater(updateUrl);
-updater.checkForUpdates();
-```
-
-See `examples/bs-self-updater` for details.
+See `examples/node-18/bs-self-updater` for details.
 
 ### Content Delivery
 
 For large content deployments:
 
--   Keep `autorun.zip` small (< 100MB)
+-   Keep `autorun.zip` small
 -   Download large assets after provisioning
 -   Implement progressive downloading in your application
 
@@ -306,8 +292,10 @@ For large content deployments:
 The extraction script that unpacks `autorun.zip`. This script:
 
 -   Checks for `autorun.zip` existence
--   Extracts all contents to storage root
--   Renames zip to prevent re-extraction
+-   Finds the mounted storage device that holds `autorun.zip` (USB, SD, SSD)
+-   Extracts all contents to the storage root with `roBrightPackage`
+-   Creates `feed_cache`, `feedPool` and `brightsign-dumps`
+-   Deletes `autorun.zip` and `autozip.brs` to prevent re-extraction
 -   Reboots the player
 
 **Do not modify unless you understand the extraction process.**
@@ -355,17 +343,17 @@ Run with: `npm run build`
 
 ## Related Documentation
 
--   [BrightSign autorun.zip Official Docs](https://docs.brightsign.biz/how-tos/create-install-an-autorunzip)
--   [Provisioning and Recovery](https://docs.brightsign.biz/partners/provisioning-and-recovery)
--   [Partner Gallery Information](https://docs.brightsign.biz/partners)
--   [BrightScript API Reference](https://brightsign.atlassian.net/wiki/spaces/DOC/overview)
+-   [BrightSign autorun.zip Official Docs](https://docs.brightsign.biz/technical/create-install-an-autorunzip)
+-   [Provisioning and Recovery](https://docs.brightsign.biz/develop/provisioning-and-recovery)
+-   [Partner Gallery Information](https://docs.brightsign.biz/develop/adding-a-cms-to-bsncloud-partner-gallery)
+-   [BrightScript API Reference](https://docs.brightsign.biz/develop/player-apis-brightscript-and-javascript)
 
 ## Related Examples
 
--   **`bs-self-updater`**: Self-updating application framework that can download new autorun.zip packages
--   **`html-starter`**: Basic HTML application structure
+-   **`node-18/bs-self-updater`**: Self-updating application framework that can download new autorun.zip packages
+-   **`browser/html-starter`**: Basic HTML application structure
 -   **`node-starter`**: Node.js application for more complex apps
--   **`provisioning-server`**: Advanced example for automated deployment across multiple players
+-   **`node-18/provisioning-server`**: Advanced example for automated deployment across multiple players
 
 ## Support and Contributions
 

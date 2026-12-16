@@ -83,11 +83,11 @@ You should see files starting immediately, not inside a folder:
 Archive:  autorun.zip
   Length      Date    Time    Name
 ---------  ---------- -----   ----
-     2134  12-09-2024 10:00   autozip.brs
-     4567  12-09-2024 10:00   autorun.brs
-     3456  12-09-2024 10:00   index.html
-        0  12-09-2024 10:00   brightsign-dumps/
-        0  12-09-2024 10:00   config/
+     2134  01-12-2026 10:00   autozip.brs
+     4567  01-12-2026 10:00   autorun.brs
+     3456  01-12-2026 10:00   index.html
+        0  01-12-2026 10:00   brightsign-dumps/
+        0  01-12-2026 10:00   config/
 ```
 
 **Windows PowerShell:**
@@ -99,7 +99,7 @@ $zip.Entries | Select-Object -First 10 FullName
 $zip.Dispose()
 ```
 
-**Or use Node.js (cross-platform):**
+**Or use Node.js (cross-platform, requires `npm install unzipper`):**
 
 ```bash
 node -e "require('fs').createReadStream('autorun.zip').pipe(require('unzipper').Parse()).on('entry', e => console.log(e.path))"
@@ -161,8 +161,8 @@ ls -la
 
 You should see:
 
--   `autorun.zip.done` (renamed)
--   `autorun.brs`, `autozip.brs`, `index.html`
+-   `autorun.brs`, `index.html`
+-   No `autorun.zip` or `autozip.brs` (the script deletes both after unpacking)
 -   All directories (`config/`, `logs/`, `brightsign-dumps/`)
 
 ## Troubleshooting
@@ -186,5 +186,5 @@ You should see:
 
 ## References
 
--   [BrightSign Official Documentation](https://docs.brightsign.biz/how-tos/create-install-an-autorunzip)
--   [Provisioning and Recovery Guide](https://docs.brightsign.biz/partners/provisioning-and-recovery)
+-   [BrightSign Official Documentation](https://docs.brightsign.biz/technical/create-install-an-autorunzip)
+-   [Provisioning and Recovery Guide](https://docs.brightsign.biz/develop/provisioning-and-recovery)
